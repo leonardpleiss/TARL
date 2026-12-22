@@ -41,7 +41,7 @@ model = CustomDQN(
     policy="MlpPolicy",
     env=gym.make("CartPole-v1"),
     target="DDQN",            # offline target: "DQN" or "DDQN"
-    oversampling_ratio=1.0,   # sample 2m candidates, keep the m best-aligned
+    oversampling_ratio=2.0,   # sample 2m candidates, keep the m best-aligned
     td_scale=False,           # standard alignment-based oversampling
     verbose=1,
 )
@@ -51,7 +51,7 @@ model.learn(total_timesteps=100_000)
 model = CustomSAC(
     policy="MlpPolicy",
     env=gym.make("Pendulum-v1"),
-    oversampling_ratio=1.0,
+    oversampling_ratio=2.0,
     td_scale=False,
     verbose=1,
 )
@@ -61,8 +61,8 @@ model.learn(total_timesteps=50_000)
 ### Configuration
 
 - `target` *(str, `CustomDQN` only)*: The offline target. `"DQN"` uses the standard DQN target; `"DDQN"` uses the Double DQN target, where the online network selects the next action and the target network evaluates it.
-- `oversampling_ratio` *(float)*: The oversampling margin *b*, as a multiple of the batch size *m*. Each update samples *m + b* candidate transitions and keeps the *m* with the highest alignment (*b* is floored to an integer).
-  - `1.0` samples *2m* candidates. This is the setting used for all main experiments in the paper.
+- `oversampling_ratio` *(float)*: The total number of sampled candidates *m + b*, as a multiple of the batch size *m*. Each update samples *m + b* candidate transitions and keeps the *m* with the highest alignment (*m + b* is floored to an integer).
+  - `2.0` samples *2m* candidates (*b = m*). This is the setting used for all main experiments in the paper.
   - In our ablations, larger values generally yielded stronger gains, at the cost of a wider forward pass. We recommend choosing *b* such that *m + b* matches the largest batch your hardware can evaluate in a single forward pass.
 - `td_scale` *(bool)*: **[EXPERIMENTAL]** If `True`, the alignment score scales the per-transition TD loss instead of being used for top-*m* selection. This loss-scaling variant is discussed as an alternative in Appendix A of the paper, but it was not used in the paper's experiments. Keep it `False` to reproduce the paper.
 
@@ -100,11 +100,13 @@ TARL requires a wider forward pass over the *m + b* candidates; the backward pas
 
 ## Reproducing the paper
 
-All main experiments use `oversampling_ratio=1.0` and the base algorithm's hyperparameters without further tuning. The hyperparameters for all experiments are listed in Appendix C of the paper; SAC hyperparameters follow [RL Baselines3 Zoo](https://github.com/DLR-RM/rl-baselines3-zoo). This repository contains the algorithm implementations; it does not include experiment scripts.
+All main experiments use `oversampling_ratio=2.0` and the base algorithm's hyperparameters without further tuning. The hyperparameters for all experiments are listed in Appendix C of the paper; SAC hyperparameters follow [RL Baselines3 Zoo](https://github.com/DLR-RM/rl-baselines3-zoo). This repository contains the algorithm implementations; it does not include experiment scripts.
 
 ---
 
-## Citation
+## Citation & License
+
+This codebase is licensed under the MIT License; see LICENSE.
 
 If you use TARL in your work, please cite:
 
